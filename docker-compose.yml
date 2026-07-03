@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./eagle-eye-backend
+      dockerfile: Dockerfile
+    container_name: eagle-eye-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./eagle-eye-backend/data:/app/data
+      - ./eagle-eye-backend/documents:/app/documents
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./eagle-eye-frontend
+      dockerfile: Dockerfile
+    container_name: eagle-eye-frontend
+    ports:
+      - "3001:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  default:
+    name: eagle-eye-network
